@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Cluster Shared-Order Splitter · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shared-Order Splitter <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles &amp; handloom · India and the Philippines</p>
+    <h1>Split a bulk order across the cluster, track every loom, pay every member</h1>
+    <p class="lede">Split a master order across members by skill and free capacity, track each sub-order through weaving and quality check, then consolidate the accepted pieces into one dispatch and one payout sheet.</p>
+    <div class="who">
+      <span class="pill">Handloom clusters, cooperatives, OTOP groups, aggregators</span>
+      <span class="pill reg">GST on member supplies · Udyam · cooperative bylaws</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="orders" aria-pressed="true">Orders</button>
+    <button type="button" data-tab="split" aria-pressed="false">Split an order</button>
+    <button type="button" data-tab="track" aria-pressed="false">Track &amp; quality check</button>
+    <button type="button" data-tab="pay" aria-pressed="false">Consolidate &amp; pay</button>
+    <button type="button" data-tab="members" aria-pressed="false">Members</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- orders -->
+  <section class="card panel" id="panel-orders">
+    <h2>Master orders</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="orders-table">
+        <thead><tr><th>Order</th><th>Product</th><th>Skill</th><th class="num">Qty</th><th class="num">Accepted</th><th class="num">Unplaced</th><th>Due</th><th>State</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="orders-empty" hidden>No orders yet. Add members first, then an order below — or <button class="linkish" type="button" id="load-example">load a worked example</button> into this empty register.</p>
+
+    <h3 class="sub" id="order-form-title">Add an order</h3>
+    <form id="order-form" autocomplete="off">
+      <input type="hidden" id="o-id">
+      <div class="row2">
+        <div class="field"><label for="o-product">Product</label><div class="inp"><input type="text" id="o-product" required placeholder="Double ikat cotton saree"></div></div>
+        <div class="field"><label for="o-buyer">Buyer <span class="hint">optional</span></label><div class="inp"><input type="text" id="o-buyer"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="o-skill">Skill it needs</label><div class="inp"><input type="text" id="o-skill" required placeholder="ikat" list="skill-list"></div></div>
+        <div class="field"><label for="o-grade">Minimum grade <span class="hint">1–3</span></label><select id="o-grade"><option value="1">1 · can do it</option><option value="2">2 · good</option><option value="3">3 · master</option></select></div>
+        <div class="field"><label for="o-qty">Quantity <span class="hint">pieces</span></label><div class="inp"><input type="number" id="o-qty" min="1" step="1" required></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="o-currency">Currency</label><select id="o-currency"><option>INR</option><option>PHP</option></select></div>
+        <div class="field"><label for="o-price">Buyer's price per piece</label><div class="inp"><input type="text" id="o-price" inputmode="decimal" placeholder="2500.00"></div></div>
+        <div class="field"><label for="o-retention">Cluster retention <span class="hint">% your bylaws set</span></label><div class="inp has-suf"><input type="text" id="o-retention" inputmode="decimal" placeholder="10"><span class="suf">%</span></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="o-rate">Member rate per piece <span class="hint">blank = price less retention</span></label><div class="inp"><input type="text" id="o-rate" inputmode="decimal"></div></div>
+        <div class="field"><label for="o-due">Due to the buyer</label><div class="inp"><input type="date" id="o-due" required></div></div>
+        <div class="field"><label for="o-minlot">Minimum lot <span class="hint">smallest share worth a warp</span></label><div class="inp"><input type="number" id="o-minlot" min="0" step="1"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="o-dispatched">Dispatched on <span class="hint">once shipped</span></label><div class="inp"><input type="date" id="o-dispatched"></div></div>
+        <div class="field"><label for="o-notes">Notes</label><div class="inp"><input type="text" id="o-notes"></div></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save order</button>
+        <button class="btn ghost" type="reset" id="order-reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- split -->
+  <section class="card panel" id="panel-split" hidden>
+    <h2>Split an order across members</h2>
+    <div class="row3">
+      <div class="field"><label for="split-order">Order</label><select id="split-order"></select></div>
+      <div class="field"><label for="split-mode">How to spread it</label>
+        <select id="split-mode"><option value="proportional">In proportion to free capacity</option><option value="fewest">To as few members as possible</option></select></div>
+      <div class="field"><label for="split-asof">Planning from</label><div class="inp"><input type="date" id="split-asof"></div></div>
+    </div>
+    <div id="split-body"></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="split-commit" disabled>Assign these lots</button>
+    </div>
+    <p class="note">The split only covers pieces no member is yet expected to make: the whole order the first time, and after that whatever rejections and cancellations have opened up. Free capacity is weekly capacity over the days to the finish-by date (the due date less your buffer), less what each member still owes on other open lots. You can change any lot before assigning; capacity is a guide, the skill and grade are not.</p>
+  </section>
+
+  <!-- track -->
+  <section class="card panel" id="panel-track" hidden>
+    <h2>Track each sub-order and record the quality check</h2>
+    <div class="field"><label for="track-order">Order</label><select id="track-order"></select></div>
+    <div class="counts" id="track-counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="track-table">
+        <thead><tr><th>Lot</th><th>Member</th><th class="num">Given</th><th>Status</th><th class="num">Delivered</th><th class="num">Accepted</th><th class="num">Rejected</th><th>Advance</th><th>QC notes</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Mark a lot <strong>checked</strong> when the member has handed in all they will: its shortfall then opens up to be split again. Leave it <strong>delivered</strong> while rejected pieces are being reworked. A <strong>paid</strong> lot becomes a record and can no longer be changed.</p>
+  </section>
+
+  <!-- pay -->
+  <section class="card panel" id="panel-pay" hidden>
+    <h2>Consolidate for delivery and payout</h2>
+    <div class="field"><label for="pay-order">Order</label><select id="pay-order"></select></div>
+    <div id="pay-verdict"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="pay-table">
+        <thead><tr><th>Lot</th><th>Member</th><th class="num">Accepted</th><th class="num">Rate</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Advance</th><th class="num">Payable</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <ul class="notes-list" id="pay-notes"></ul>
+    <div class="btnrow">
+      <a class="btn ghost" id="pay-csv" href="#">Download payout sheet</a>
+      <a class="btn ghost" id="dispatch-csv" href="#">Download packing list</a>
+      <button class="btn ghost" type="button" id="pay-print">Print</button>
+    </div>
+    <p class="note">Tax is added only for members you have marked GST- or VAT-registered, at the rate in Settings — your figure, not the tool's. Check the current rate for the product with your tax adviser. Retained is the buyer's price on the dispatchable pieces less what members are paid before tax.</p>
+  </section>
+
+  <!-- members -->
+  <section class="card panel" id="panel-members" hidden>
+    <h2>Members</h2>
+    <div class="tablewrap">
+      <table class="breakdown board" id="members-table">
+        <thead><tr><th>ID</th><th>Name</th><th>Skills</th><th class="num">Per week</th><th class="num">Owes</th><th class="num">QC pass</th><th>Tax</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="members-empty" hidden>No members yet.</p>
+
+    <h3 class="sub" id="member-form-title">Add a member</h3>
+    <form id="member-form" autocomplete="off">
+      <input type="hidden" id="m-id">
+      <div class="row2">
+        <div class="field"><label for="m-name">Name</label><div class="inp"><input type="text" id="m-name" required></div></div>
+        <div class="field"><label for="m-location">Village or barangay <span class="hint">optional</span></label><div class="inp"><input type="text" id="m-location"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="m-skills">Skills and grades <span class="hint">e.g. ikat:3, plain:2 — grade 1 can do it, 3 master</span></label><div class="inp"><input type="text" id="m-skills" placeholder="ikat:3, jamdani:1"></div></div>
+        <div class="field"><label for="m-capacity">Pieces a week <span class="hint">of a typical order</span></label><div class="inp"><input type="number" id="m-capacity" min="0" step="1"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="m-taxid" id="m-taxid-label">GSTIN <span class="hint">optional; shape checked only</span></label><div class="inp"><input type="text" id="m-taxid"></div></div>
+        <div class="field" id="m-udyam-field"><label for="m-udyam">Udyam number <span class="hint">optional</span></label><div class="inp"><input type="text" id="m-udyam" placeholder="UDYAM-XX-00-0000000"></div></div>
+      </div>
+      <div class="toggles">
+        <label for="m-active"><input type="checkbox" id="m-active" checked> Active — can be given work</label>
+        <label for="m-taxreg"><input type="checkbox" id="m-taxreg"> Registered for GST/VAT — charges tax on supplies</label>
+      </div>
+      <div class="field"><label for="m-notes">Notes</label><div class="inp"><input type="text" id="m-notes"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save member</button>
+        <button class="btn ghost" type="reset" id="member-reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- settings -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Cluster settings</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="s-name">Cluster name</label><div class="inp"><input type="text" id="s-name"></div></div>
+        <div class="field"><label for="s-market">Market</label><select id="s-market"><option value="IN">India</option><option value="PH">Philippines</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="s-taxid" id="s-taxid-label">Cluster GSTIN <span class="hint">optional</span></label><div class="inp"><input type="text" id="s-taxid"></div></div>
+        <div class="field" id="s-udyam-field"><label for="s-udyam">Cluster Udyam number <span class="hint">optional</span></label><div class="inp"><input type="text" id="s-udyam"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="s-buffer">Buffer before due date <span class="hint">days for QC, packing, consolidation</span></label><div class="inp"><input type="number" id="s-buffer" min="0" max="180" step="1"></div></div>
+        <div class="field"><label for="s-tax">Tax on a registered member's supply <span class="hint">% — check current rules</span></label><div class="inp has-suf"><input type="text" id="s-tax" inputmode="decimal" placeholder="0"><span class="suf">%</span></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+    <p class="note">The tax rate starts at nought because the right figure depends on the product and changes; enter the rate that applies to what your members supply. Your data file is <code id="data-file-full"></code>. Back it up by copying that one file.</p>
+  </section>
+
+  <datalist id="skill-list"></datalist>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed · a planning aid, not legal or tax advice</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

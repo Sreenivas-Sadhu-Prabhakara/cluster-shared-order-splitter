@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Cluster Shared-Order Splitter · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for handloom clusters, cooperatives and OTOP groups: split a bulk order across members by skill and free capacity, track each sub-order through weaving and quality check, then consolidate for dispatch and payout.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Shared-Order Splitter <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles &amp; handloom · India and the Philippines</p>
+    <h1>Split a bulk order across the cluster, track every loom, pay every member</h1>
+    <p class="lede">A cluster lands an order too big for one weaver. Today it gets split on a WhatsApp thread, tracked from memory and paid from a notebook. This tool splits it by skill and free capacity, tracks each member's lot through weaving and quality check, and consolidates the accepted pieces into one packing list and one payout sheet.</p>
+    <div class="who">
+      <span class="pill">Handloom clusters, cooperatives, OTOP groups, aggregators</span>
+      <span class="pill reg">CGST Act 2017 · MSMED Act 2006 (Udyam) · RA 9520</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <ol class="steps">
+      <li><strong>Keep a member roll.</strong> Each weaver or producer unit with the skills they have (ikat, jamdani, piña, abel, telia rumal — whatever your cluster calls them), a grade of 1 to 3 at each, and how many pieces a week they turn out.</li>
+      <li><strong>Enter the master order.</strong> Product, the skill it needs and the minimum grade, quantity, the buyer's price, the share the cluster retains for common costs, the due date, and the smallest lot worth setting up a warp for.</li>
+      <li><strong>Split it.</strong> The tool works out each eligible member's free capacity before the finish-by date — weekly capacity over the days left, less the buffer you hold back for quality check and packing, less what they still owe on other open lots — and proposes lots either <em>in proportion to free capacity</em> or <em>to as few members as possible</em>. Shares add up exactly; anyone whose share would fall under the minimum lot is dropped and the rest re-spread. If the cluster cannot make it in time, it says how many pieces are short. You can change any lot before assigning it.</li>
+      <li><strong>Track and check.</strong> Each lot moves assigned → weaving → delivered → checked → paid. Record pieces delivered, accepted and rejected, advances paid and QC notes. Lots still open past the finish-by date are flagged late.</li>
+      <li><strong>Re-split the gap.</strong> When a lot is checked short or cancelled, its missing pieces become unplaced again and the split tab offers them to whoever has capacity.</li>
+      <li><strong>Consolidate and pay.</strong> One view says whether the order is ready to dispatch, still in progress, or short. The payout sheet gives each member accepted pieces × rate, plus GST or VAT if they are registered, less advances — and the cluster's retained share on the dispatchable pieces. Both download as CSV.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Four weavers; 60 double-ikat sarees due in 42 days; a 7-day buffer, so 35 days (5 weeks) to weave. The buyer pays ₹2,500 a piece and the cluster retains 10%, so members are paid ₹2,250 a piece.</p>
+<pre>member         skill       per week  can make  free  lot
+Lakshmi Devi   ikat:3          10        50      50    30   ₹67,500.00
+Ravi Kumar     ikat:2           6        30      30    18   ₹40,500.00
+Sita Bai       ikat:1           4        20      20    12   ₹27,000.00
+Gopal Rao      telia rumal:3   —   does not have the skill ikat</pre>
+    <p>Ravi delivers 18; 16 pass QC and 2 are rejected; he had a ₹1,000 advance and is GST-registered, and the cluster has set 5% as the rate on his supply (your figure — check current rules):</p>
+<pre>16 × ₹2,250.00  = ₹36,000.00  gross
++ 5% tax        =  ₹1,800.00
+− advance       =  ₹1,000.00
+payable         = ₹36,800.00</pre>
+    <p>Marking his lot <em>checked</em> opens the 2 missing pieces up to be split again. All money is held in paise or centavos as whole numbers; nothing passes through a floating-point number.</p>
+
+    <h2>The rules it implements</h2>
+    <p>The tool records and applies the cluster's own figures. Where a rule sits behind a figure, it names the rule and leaves the number to you.</p>
+    <ul>
+      <li><strong>GST on member supplies — Central Goods and Services Tax Act, 2017.</strong> A member registered under GST charges GST on what they supply to the cluster; an unregistered member does not. The tool adds tax only to registered members' payouts, at a rate you set in Settings. It starts at nought, because the rate depends on the product and changes: <em>check current rules</em>.</li>
+      <li><strong>GSTIN shape and check character.</strong> A GSTIN is a two-digit state code, the holder's PAN, an entity number, the letter Z and a base-36 check character. The tool verifies the check character to catch typing mistakes; it does not and cannot tell you a GSTIN is active.</li>
+      <li><strong>Udyam registration — Micro, Small and Medium Enterprises Development Act, 2006.</strong> The cluster's and members' Udyam numbers can be recorded and are checked for the UDYAM-XX-00-0000000 shape.</li>
+      <li><strong>Philippine TIN and VAT — National Internal Revenue Code of 1997.</strong> For a Philippine cluster, the TIN is checked for nine digits with an optional branch code, and the same member-tax setting carries VAT for VAT-registered members at the rate you enter.</li>
+      <li><strong>Cooperative norms — Philippine Cooperative Code of 2008 (Republic Act No. 9520); in India, your state's co-operative societies act or the Multi-State Co-operative Societies Act, 2002.</strong> How much a cooperative retains and how it pays members is for its own bylaws and general assembly. The tool takes the retention percentage you set per order and shows the resulting member rate and cluster share; it encodes no statutory percentage.</li>
+    </ul>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/cluster-shared-order-splitter
+cd cluster-shared-order-splitter
+go build -o cluster-shared-order-splitter .
+./cluster-shared-order-splitter
+# then open http://127.0.0.1:8080/
+
+# a different port or data file
+./cluster-shared-order-splitter -addr 127.0.0.1:8137 -data ~/cluster.json
+
+# run the tests
+go test ./...</pre>
+    <p>On an empty register the Orders tab offers to load the worked example above, so you can try a split before typing in your own members.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, written with owner-only permissions and atomically (a temporary file, then a rename), so an interrupted save cannot corrupt it. Back it up by copying that one file. The tool binds to the loopback address and makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no update check, no third-party script or font.</p>
+
+    <div class="featgrid">
+      <div class="feat"><h3>Skill and grade matching</h3><p>Only members with the order's skill at its minimum grade are offered work; everyone left out is listed with the reason.</p></div>
+      <div class="feat"><h3>Capacity-aware</h3><p>Free capacity counts the days to the finish-by date and subtracts what each member still owes on other lots.</p></div>
+      <div class="feat"><h3>Exact shares</h3><p>Largest-remainder rounding, a minimum lot, and a deterministic tie-break, so the same inputs give the same split every time.</p></div>
+      <div class="feat"><h3>Quality check per lot</h3><p>Delivered, accepted and rejected per member, a pass rate per order and per member, and the gap re-split when a lot comes up short.</p></div>
+      <div class="feat"><h3>Payout sheet</h3><p>Gross, tax, advances and payable per member, the cluster's retained share, and a CSV safe to open in a spreadsheet.</p></div>
+      <div class="feat"><h3>Packing list</h3><p>Which member's accepted pieces make up the consignment, as CSV, for the dispatch file.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>Scope.</strong> This is a planning and record-keeping aid, not tax or legal advice. It does not issue GST invoices or e-way bills, file returns, compute TDS or withholding tax, check whether a number is registered, or handle yarn and raw-material issue. Capacity is your own estimate per member, and all open work is assumed to come before a new order in each member's queue. Confirm tax rates and registration questions with your adviser or the tax authority.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

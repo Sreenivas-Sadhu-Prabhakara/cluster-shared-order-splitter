@@ -1,0 +1,15 @@
+# the built binary
+/cluster-shared-order-splitter
+/cluster-shared-order-splitter.exe
+
+# the cluster register — members, orders and payouts, never commit them
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
